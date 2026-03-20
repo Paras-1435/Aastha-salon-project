@@ -399,19 +399,14 @@ ul {
 
 .about__image-wrap {
   position: relative;
-  max-width: 440px;
-  margin-inline: auto;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
 }
 
 .about__image {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+  height: 470px;
   object-fit: cover;
-  min-height: 380px;
-  max-height: 430px;
-  object-position: center top;
+  object-position: center;
 }
 
 .about__badge {
