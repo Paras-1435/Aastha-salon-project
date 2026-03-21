@@ -99,7 +99,7 @@ ul {
   background: linear-gradient(140deg, #fff7fb, #ffe7ef, #fffdfb);
   display: grid;
   place-content: center;
-  gap: 1rem;
+  gap: 1.2rem;
   z-index: 2000;
   transition: opacity 450ms ease, visibility 450ms ease;
 }
@@ -109,9 +109,18 @@ ul {
   visibility: hidden;
 }
 
+.loader__media {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin-inline: auto;
+}
+
 .loader__ring {
-  width: 62px;
-  height: 62px;
+  position: absolute;
+  inset: 0;
+  width: 150px;
+  height: 150px;
   border: 3px solid #f0cddd;
   border-top-color: var(--gold-500);
   border-radius: 50%;
@@ -119,10 +128,26 @@ ul {
   animation: spin 1s linear infinite;
 }
 
+.loader__logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 108px;
+  height: 108px;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid rgba(200, 164, 93, 0.35);
+  background: #fff;
+  filter: drop-shadow(0 8px 16px rgba(80, 52, 63, 0.16));
+}
+
 .loader p {
   font-family: "Playfair Display", serif;
   color: #50343f;
   letter-spacing: 0.6px;
+  font-size: 1.35rem;
+  font-weight: 700;
 }
 
 .sparkle-layer {
@@ -171,7 +196,7 @@ ul {
 .logo__icon {
   width: 52px;
   height: 52px;
-  border-radius: 12px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   background: rgba(255, 255, 255, 0.72);
