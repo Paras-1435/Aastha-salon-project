@@ -466,6 +466,19 @@ ul {
   color: #2e1b22;
 }
 
+.stat h3.is-counting {
+  animation: stat-pop 520ms ease-in-out infinite alternate;
+}
+
+@keyframes stat-pop {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
 /* Service cards */
 .services__grid {
   display: grid;
@@ -475,23 +488,29 @@ ul {
 
 .service-card {
   border-radius: var(--radius-lg);
-  padding: 1.5rem 1.2rem;
+  padding: 0 1.2rem 1.5rem;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 243, 247, 0.84));
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: var(--shadow-card);
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  overflow: hidden;
 }
 
-.service-card i {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 1rem;
-  color: #fff;
-  background: linear-gradient(140deg, #d99eb9, #ba8549);
-  margin-bottom: 0.95rem;
+.service-card--bridal {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 243, 247, 0.84));
+}
+
+.service-card__media {
+  height: 170px;
+  margin: 0 -1.2rem 0.95rem;
+  border-radius: var(--radius-lg) var(--radius-lg) 14px 14px;
+  overflow: hidden;
+}
+
+.service-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .service-card h3 {
@@ -533,29 +552,59 @@ ul {
   background: transparent;
   box-shadow: var(--shadow-card);
   position: relative;
+  height: 300px;
 }
 
-.gallery__item::after {
-  content: "";
+.gallery__slide {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgba(17, 17, 17, 0.36));
+  transition: opacity 700ms ease, transform 700ms ease;
+  will-change: transform, opacity;
+}
+
+.gallery__slide--before {
+  z-index: 1;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.gallery__slide--after {
+  z-index: 2;
   opacity: 0;
-  transition: opacity var(--transition);
+  transform: translateX(8%);
 }
 
 .gallery__item img {
-  height: 300px;
-  object-fit: cover;
-  transition: transform 420ms ease;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
-.gallery__item:hover img {
-  transform: scale(1.06);
+.gallery__tag {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 2;
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  color: #ffffff;
+  background: rgba(19, 14, 17, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(4px);
 }
 
-.gallery__item:hover::after {
+.gallery__item.is-after .gallery__slide--before {
+  opacity: 0;
+  transform: translateX(-8%);
+}
+
+.gallery__item.is-after .gallery__slide--after {
   opacity: 1;
+  transform: translateX(0);
 }
 
 /* Testimonials slider */
@@ -1041,6 +1090,10 @@ ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .gallery__item {
+    height: 260px;
+  }
+
   .hero {
     min-height: 92vh;
   }
@@ -1074,6 +1127,10 @@ ul {
     grid-template-columns: 1fr;
   }
 
+  .gallery__item {
+    height: 240px;
+  }
+
   .testimonial {
     padding: 1.3rem;
   }
@@ -1096,4 +1153,3 @@ ul {
     font-size: 1.05rem;
   }
 }
-

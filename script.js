@@ -59,6 +59,61 @@ const revealObserver = new IntersectionObserver(
 
 revealItems.forEach((item) => revealObserver.observe(item));
 
+// Stats count-up animation for dynamic numbers.
+const statNumbers = document.querySelectorAll(".stat h3");
+
+function animateStatCount(element, duration = 3200) {
+  const rawValue = element.dataset.target || element.textContent?.trim() || "";
+  const targetValue = Number.parseInt(rawValue.replace(/[^\d]/g, ""), 10);
+  const suffix = rawValue.replace(/[\d]/g, "");
+
+  if (Number.isNaN(targetValue)) return;
+
+  const startTime = performance.now();
+  element.classList.add("is-counting");
+
+  function updateCount(currentTime) {
+    const progress = Math.min((currentTime - startTime) / duration, 1);
+    const easedProgress = 1 - (1 - progress) ** 3;
+    const currentValue = Math.floor(targetValue * easedProgress);
+
+    element.textContent = `${currentValue}${suffix}`;
+
+    if (progress < 1) {
+      requestAnimationFrame(updateCount);
+    } else {
+      element.textContent = `${targetValue}${suffix}`;
+      element.classList.remove("is-counting");
+    }
+  }
+
+  requestAnimationFrame(updateCount);
+}
+
+if (statNumbers.length > 0) {
+  const statsObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const targetText = entry.target.dataset.target || entry.target.textContent || "";
+        const targetValue = Number.parseInt(targetText.replace(/[^\d]/g, ""), 10);
+        const duration = targetValue >= 1000 ? 5200 : 3200;
+        animateStatCount(entry.target, duration);
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.45 }
+  );
+
+  statNumbers.forEach((statNumber) => {
+    const rawValue = statNumber.textContent?.trim() || "";
+    statNumber.dataset.target = rawValue;
+    const suffix = rawValue.replace(/[\d]/g, "");
+    statNumber.textContent = `0${suffix}`;
+    statsObserver.observe(statNumber);
+  });
+}
+
 // Testimonial slider with autoplay.
 const testimonials = document.querySelectorAll(".testimonial");
 const prevReview = document.getElementById("prevReview");
@@ -90,10 +145,19 @@ if (testimonials.length > 0) {
 }
 
 // Gallery lightbox behavior.
-const galleryItems = document.querySelectorAll(".gallery__item");
+const galleryImages = document.querySelectorAll(".gallery__item img");
+const galleryCards = document.querySelectorAll(".gallery__item");
 const lightbox = document.getElementById("lightbox");
 const lightboxImage = document.getElementById("lightboxImage");
 const lightboxClose = document.getElementById("lightboxClose");
+
+function openLightbox(imageSrc, imageAlt = "Gallery preview") {
+  if (!lightbox || !lightboxImage || !imageSrc) return;
+  lightboxImage.src = imageSrc;
+  lightboxImage.alt = imageAlt;
+  lightbox.classList.add("active");
+  lightbox.setAttribute("aria-hidden", "false");
+}
 
 function closeLightbox() {
   if (!lightbox) return;
@@ -101,15 +165,41 @@ function closeLightbox() {
   lightbox.setAttribute("aria-hidden", "true");
 }
 
-galleryItems.forEach((item) => {
-  item.addEventListener("click", () => {
-    const imageUrl = item.getAttribute("data-image");
-    if (!lightbox || !lightboxImage || !imageUrl) return;
-
-    lightboxImage.src = imageUrl;
-    lightbox.classList.add("active");
-    lightbox.setAttribute("aria-hidden", "false");
+galleryImages.forEach((image) => {
+  image.addEventListener("click", (event) => {
+    event.stopPropagation();
+    openLightbox(image.currentSrc || image.src, image.alt || "Gallery preview");
   });
+});
+
+// Before/After auto slider per gallery card.
+galleryCards.forEach((card) => {
+  let isAfterVisible = false;
+  let sliderTimerId = null;
+
+  const toggleSlide = () => {
+    isAfterVisible = !isAfterVisible;
+    card.classList.toggle("is-after", isAfterVisible);
+  };
+
+  const startSlider = () => {
+    if (sliderTimerId) return;
+    sliderTimerId = window.setInterval(toggleSlide, 3200);
+  };
+
+  const stopSlider = () => {
+    if (!sliderTimerId) return;
+    window.clearInterval(sliderTimerId);
+    sliderTimerId = null;
+  };
+
+  card.classList.remove("is-after");
+  startSlider();
+
+  card.addEventListener("mouseenter", stopSlider);
+  card.addEventListener("mouseleave", startSlider);
+  card.addEventListener("focusin", stopSlider);
+  card.addEventListener("focusout", startSlider);
 });
 
 lightboxClose?.addEventListener("click", closeLightbox);
