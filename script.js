@@ -8,14 +8,65 @@ window.addEventListener("load", () => {
 
 const menuToggle = document.getElementById("menuToggle");
 const navRight = document.getElementById("navRight");
+const navOverlay = document.getElementById("navOverlay");
 
-if (menuToggle && navRight) {
+if (menuToggle && navRight && navOverlay) {
+  const closeMenu = () => {
+    navRight.classList.remove("open");
+    navOverlay.classList.remove("open");
+    navOverlay.setAttribute("aria-hidden", "true");
+    menuToggle.setAttribute("aria-expanded", "false");
+  };
+
+  const openMenu = () => {
+    navRight.classList.add("open");
+    navOverlay.classList.add("open");
+    navOverlay.setAttribute("aria-hidden", "false");
+    menuToggle.setAttribute("aria-expanded", "true");
+  };
+
   menuToggle.addEventListener("click", () => {
-    navRight.classList.toggle("open");
+    const isOpen = navRight.classList.contains("open");
+    if (isOpen) {
+      closeMenu();
+      return;
+    }
+    openMenu();
   });
 
   navRight.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => navRight.classList.remove("open"));
+    link.addEventListener("click", (event) => {
+      const href = link.getAttribute("href") || "";
+
+      if (href.startsWith("#")) {
+        const section = document.querySelector(href);
+        if (section) {
+          event.preventDefault();
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+          history.replaceState(null, "", href);
+        }
+      }
+
+      closeMenu();
+    });
+  });
+
+  navOverlay.addEventListener("click", closeMenu);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
+  });
+
+  document.addEventListener("click", (event) => {
+    const clickedOutside =
+      !navRight.contains(event.target) && !menuToggle.contains(event.target);
+    if (clickedOutside && navRight.classList.contains("open")) {
+      closeMenu();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 820) closeMenu();
   });
 }
 

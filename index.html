@@ -33,8 +33,10 @@
         <span class="logo__text">Unique Makeup Studio</span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
-        <i class="fa-solid fa-bars"></i>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navRight">
+        <span class="menu-toggle__line"></span>
+        <span class="menu-toggle__line"></span>
+        <span class="menu-toggle__line"></span>
       </button>
 
       <div class="nav-right" id="navRight">
@@ -54,6 +56,7 @@
       </div>
     </nav>
   </header>
+  <div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
 
   <main>
     <!-- Hero Section -->
